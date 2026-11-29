@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Trade real 2024 BTC candles against a bot. Date hidden, start with $100, finish ahead. Free browser game.">
+<meta property="og:title" content="Guess the Candle">
+<meta property="og:description" content="Trade real 2024 BTC candles against a bot. Date hidden, start with $100, finish ahead. Free browser game.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://viter999.github.io/guess-the-candle/">
+<meta property="og:image" content="https://viter999.github.io/guess-the-candle/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guess the Candle">
+<meta name="twitter:description" content="Trade real 2024 BTC candles against a bot. Date hidden, start with $100, finish ahead. Free browser game.">
+<meta name="twitter:image" content="https://viter999.github.io/guess-the-candle/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0b0c'/%3E%3Cpath d='M11 5v22M21 8v18' stroke='%23f2f1ee' stroke-width='2'/%3E%3Crect x='7' y='10' width='8' height='11' fill='%23f2f1ee'/%3E%3Crect x='17' y='12' width='8' height='9' fill='%230b0b0c' stroke='%23f2f1ee' stroke-width='2'/%3E%3C/svg%3E">
+<title>Guess the Candle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: same lo-fi monospace wireframe as viter999.github.io — paper strokes on ink, dashed rules, offset dashed card shadows.
+   Monochrome: up candles hollow, down candles filled; gains/losses read from +/− and weight, not colour. */
+:root{
+  --ink:#0b0b0c; --paper:#f2f1ee; --dim:#9a9894; --faint:#4a4946; --panel:#121213;
+  --type:"Courier Prime","Courier New",ui-monospace,monospace;
+  --small:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --dash:1.5px dashed var(--paper);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;background:var(--ink)}
+body{color:var(--paper);font-family:var(--small);font-size:13px;margin:0;overflow-x:clip;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+::selection{background:var(--paper);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px;position:relative;z-index:0}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;border-bottom:1px dashed var(--faint);padding-bottom:10px}
+h1{font-family:var(--type);font-weight:700;font-size:26px;margin:0;letter-spacing:-.01em}
+h1 span{font-weight:400;color:var(--dim)}
+.tick{font-family:var(--type);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.chg{font-variant-numeric:tabular-nums}
+.sym{color:var(--dim);letter-spacing:.04em;font-size:12px}
+header .btn{margin-left:auto;padding:4px 9px;font-size:12px}
+.timer{display:flex;align-items:center;gap:12px;margin-top:-6px}
+.timebar{flex:1;height:10px;border:1.5px solid var(--paper);border-radius:999px;overflow:hidden;min-width:0}
+.timebar div{height:100%;background:var(--paper);width:100%;transition:width .2s linear}
+.timer .left{font-family:var(--type);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.hurry .timebar{border-style:dashed}
+.timer.hurry .left{animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.timer.hurry .left{animation:none}}
+.mission{margin-top:-8px;border-left:1.5px dashed var(--paper);padding:2px 10px;color:var(--dim)}
+.mission b{color:var(--paper);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{position:relative;border:1.5px solid var(--paper);border-radius:14px;background:var(--panel);padding:12px;min-width:0}
+.card.shadow::after{content:"";position:absolute;inset:10px -10px -10px 10px;border:var(--dash);border-radius:14px;z-index:-1}
+canvas{width:100%;height:360px;display:block}
+@media (max-width:520px){canvas{height:260px}}
+.flash{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink);font-family:var(--type);font-weight:700;
+  font-size:15px;padding:6px 14px;border-radius:6px;letter-spacing:.04em;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.flash small{font-family:var(--small);font-weight:400;font-size:11px;margin-left:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lbl{color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 5px}
+.seg button,.btn{font-family:var(--small);font-size:13px;background:transparent;color:var(--paper);border:1px dashed var(--dim);border-radius:6px;padding:7px 10px;cursor:pointer}
+.seg button:hover:not(:disabled),.btn:hover:not(:disabled){border-style:solid;border-color:var(--paper)}
+.seg button.on{background:var(--paper);color:var(--ink);border:1px solid var(--paper)}
+.seg button:disabled,.btn:disabled,input:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.big{flex:1;font-family:var(--type);font-weight:700;font-size:16px;padding:11px;letter-spacing:.02em}
+.long{background:var(--paper);color:var(--ink);border:1.5px solid var(--paper)}
+.short{background:transparent;color:var(--paper);border:var(--dash)}
+.long:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.short:hover:not(:disabled){background:var(--paper);color:var(--ink);border-style:solid}
+.close{width:100%;margin-top:8px}
+@media (max-width:820px){input[type=number]{font-size:16px}}
+input[type=number]{width:76px;background:var(--ink);color:var(--paper);border:1px dashed var(--dim);border-radius:6px;padding:6px;font-family:var(--small)}
+.pos{margin-top:10px;padding:4px 10px;border-left:1.5px dashed var(--paper);font-variant-numeric:tabular-nums;line-height:1.5}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sc h3{margin:0 0 4px;font-family:var(--type);font-size:16px}
+.sc .bal{font-family:var(--type);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 4px;text-align:left}
+@media (max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lvl{font-family:var(--small);background:transparent;color:var(--paper);border:var(--dash);border-radius:12px;padding:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px}
+.lvl:hover{border-style:solid}
+.lvl.on{background:var(--paper);color:var(--ink);border:1.5px solid var(--paper)}
+.lvl.on .mini{color:var(--ink)}
+.lvl b{font-family:var(--type);font-size:17px}
+.lvl .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.lvl .st{border-top:1px dashed currentColor;padding-top:6px;margin-top:auto}
+.opts{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin-top:10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.badge{font-size:11.5px;border:1px dashed var(--faint);color:var(--faint);border-radius:999px;padding:3px 9px}
+.badge.got{border:1px solid var(--paper);color:var(--paper)}
+.badge.new{background:var(--paper);color:var(--ink);border:1px solid var(--paper)}
+.over.menu .card{max-width:780px;text-align:center}
+.menu p{margin:4px auto;max-width:60ch;color:var(--dim);line-height:1.5}
+.mini{color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.up{color:var(--paper);font-weight:500}.down{color:var(--dim)}
+.foot{color:var(--dim);font-size:11.5px;border-top:1px dashed var(--faint);padding-top:10px}
+.pos:empty{display:none}
+.tip{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:var(--dash);border-radius:10px;padding:8px 12px}
+.tip[hidden],.badges[hidden],.help[hidden]{display:none}
+.help{text-align:left;color:var(--dim);font-size:12px;line-height:1.55;border-top:1px dashed var(--faint);margin-top:10px;padding-top:8px}
+.help p{margin:0 0 6px;max-width:none;text-align:left}
+.linkbtn{background:none;border:0;color:var(--dim);font-family:var(--small);font-size:12px;text-decoration:underline dashed;cursor:pointer;padding:4px}
+.linkbtn:hover{color:var(--paper)}
+.log{max-height:84px;overflow:auto;font-size:12px;color:var(--dim)}
+.over[hidden]{display:none!important}
+.over{position:fixed;inset:0;background:rgba(11,11,12,.88);display:flex;padding:16px;z-index:5;overflow-y:auto}
+.over .card{max-width:500px;width:100%;text-align:center;padding:22px;margin:auto}
+.over h2{font-family:var(--type);margin:0 0 8px;font-size:26px}
+.verdict{font-family:var(--type);font-size:16px;margin:12px 0}
+.gradebox{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0 10px;text-align:left}
+.grade{font-family:var(--type);font-weight:700;font-size:40px;width:64px;height:64px;flex:none;border:var(--dash);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.notes{font-size:12.5px;line-height:1.5;max-width:34ch}
+#ech{height:90px;margin-top:10px;border-top:1px dashed var(--faint);border-bottom:1px dashed var(--faint)}
+.res{display:flex;flex-direction:column;gap:3px;margin-top:10px}
+.res .newpb{font-family:var(--type);font-weight:700;color:var(--paper)}
+textarea.share{width:100%;margin-top:8px;background:var(--ink);color:var(--paper);border:1px dashed var(--dim);border-radius:6px;font-family:var(--small);font-size:12px;padding:6px;resize:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Guess <span>the Candle</span></h1>
+    <span class="sym">BTC · 15m</span>
+    <span class="tick" id="px">—</span>
+    <span class="chg" id="chg"></span>
+    <span class="sym" id="clock"></span>
+    <button class="btn" id="mute" aria-pressed="false">Sound: on</button>
+  </header>
+  <div class="timer" id="timer"><div class="timebar" role="progressbar" aria-label="Time left in this game" aria-valuemin="0" aria-valuemax="300" id="tbar"><div id="tfill"></div></div><span class="left" id="tleft">≈ 0:00 left</span></div>
+  <div class="mission" id="mission"></div>
+  <div class="tip" id="tip" hidden><span>Pick leverage → <b>LONG</b> or <b>SHORT</b> → close before you get liquidated. Beat the bot. <span class="mini">Keys: L · S · C · Space</span></span><button class="btn" id="tipOk">Got it</button></div>
+
+  <div class="grid">
+    <div class="card shadow"><canvas id="cv" aria-label="Live price chart"></canvas>
+      <div class="flash" id="flash" role="status" hidden></div>
+      <div class="row" style="justify-content:space-between;margin-top:6px">
+        <div class="row seg" id="speed"><button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="4">4×</button><button data-v="8">8×</button><button id="pause" class="btn">Pause</button></div>
+        <span class="mini" id="candles"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Leverage</div>
+      <div class="row seg" id="lev"><button data-v="1">1×</button><button data-v="3">3×</button><button data-v="5" class="on">5×</button><button data-v="10">10×</button><button data-v="25">25×</button><button data-v="50">50×</button></div>
+      <div class="lbl">Margin</div>
+      <div class="row seg" id="size"><button data-v="0.25" class="on">25%</button><button data-v="0.5">50%</button><button data-v="1">100%</button></div>
+      <div class="lbl" title="Price move in %. 0 = off.">Stop % · Target %</div>
+      <div class="row"><label class="mini" for="sl" style="position:absolute;left:-9999px">Stop %</label><input id="sl" type="number" inputmode="decimal" min="0" step="0.1" value="2"><label class="mini" for="tp" style="position:absolute;left:-9999px">Target %</label><input id="tp" type="number" inputmode="decimal" min="0" step="0.1" value="2.4"></div>
+      <div class="row" style="margin-top:10px"><button class="btn big long" id="bL">LONG</button><button class="btn big short" id="bS">SHORT</button></div>
+      <button class="btn close" id="bC" hidden>Close trade</button>
+      <div class="pos" id="pos"></div>
+    </div>
+  </div>
+
+  <div class="scores">
+    <div class="card sc you"><h3>You</h3><div class="bal" id="yBal">$100.00</div><div class="mini" id="yStats">0 trades</div></div>
+    <div class="card sc botc"><h3 id="bName">Bot</h3><div class="bal" id="bBal">$100.00</div><div class="mini" id="bStats">0 trades</div></div>
+  </div>
+  <div class="card"><div class="log" id="log"></div></div>
+</div>
+
+<div class="over" id="over" hidden><div class="card">
+  <h2 id="oT">Game over</h2>
+  <div class="gradebox"><div class="grade" id="oGrade">–</div><div class="notes" id="oNotes"></div></div>
+  <div id="oBody"></div>
+  <canvas id="ech" aria-label="Your balance and the bot's balance during the game"></canvas>
+  <div class="mini">— you · - - bot</div>
+  <div class="res" id="oRes"></div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="again">Play again</button><button class="btn" id="copy">Copy result</button><button class="btn" id="toMenu">Main menu</button></div>
+  <textarea class="share" id="shareTxt" rows="3" readonly hidden aria-label="Result text to copy"></textarea>
+</div></div>
+
+<div class="over menu" id="menu"><div class="card shadow">
+  <h2 style="font-family:var(--type);font-size:30px;margin:0">Guess the Candle</h2>
+  <p>Real 2024 BTC candles. Beat the bot.</p>
+  <div class="levels" id="levels">
+    <button class="lvl on" data-l="easy"><span class="tag">Easy</span><b>Coin Flip</b><span class="mini">Copies you, random side.</span><span class="mini st" data-st="easy"></span></button>
+    <button class="lvl" data-l="moderate"><span class="tag">Moderate</span><b>Trend Follower</b><span class="mini">Follows the trend.</span><span class="mini st" data-st="moderate"></span></button>
+    <button class="lvl" data-l="pro"><span class="tag">Professional</span><b>The Insider</b><span class="mini">Cheats: peeks 10 candles ahead.</span><span class="mini st" data-st="pro"></span></button>
+  </div>
+  <div class="opts">
+    <div class="row seg" id="mLen"><span class="mini">Length</span><button data-v="300" class="on" title="300 candles, about 4:30 at 1×">Full</button><button data-v="100" title="100 candles, about 1:30 at 1×">Sprint</button></div>
+    <div class="row seg" id="mMode"><span class="mini">Mode</span><button data-v="random" class="on">Random</button><button data-v="daily" title="Same candles for everyone today (UTC)">Daily</button></div>
+  </div>
+  <div class="mini" id="mInfo" style="margin-top:8px"></div>
+  <button class="btn big long" id="start" style="margin-top:12px;width:100%" disabled>Loading 2024 BTC candles…</button>
+  <div class="mini" style="margin-top:8px">A game, not financial advice. Real Binance 2024 prices, no real money.</div>
+  <div class="row" style="justify-content:center;margin-top:6px"><button class="linkbtn" id="bdgBtn" aria-expanded="false">Badges <span id="bCount"></span></button><button class="linkbtn" id="helpBtn" aria-expanded="false">(?) How it works</button></div>
+  <div class="badges" id="badges" hidden style="margin-top:6px"></div>
+  <div class="help" id="help" hidden>
+    <p><b>Coin Flip</b> copies your timing, size and exits, but picks long or short with a coin flip. Beat it and your calls beat luck.</p>
+    <p><b>Trend Follower</b> trades alone: goes with the trend when price crosses its 20-candle average in the direction of the 50-candle average. 5×, 25% margin, stop 2%, target 2.4%.</p>
+    <p><b>The Insider</b> cheats: every 33 candles (about 30 seconds at 1×) it looks at the next 10 candles, trades in that direction, and closes after those 10 candles. 5×, but every 3rd trade 20×. 50% margin, stop 2%. It almost never loses a trade, so beat it by making bigger moves.</p>
+    <p><b>The data:</b> real Binance BTC 15-minute candles from 2024 (the path inside each candle is simplified). Each game starts at a random spot, date hidden until the end. Daily = same candles for everyone that day (UTC). News flashes use finished candles only. No fees. Bests and badges are saved in this browser.</p>
+    <p><b>Keys:</b> L long · S short · C close · Space pause.</p>
+  </div>
+</div></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const TICKS=10, START=100;
+let S, LEVEL='easy', LEN=300, MODE='random';
+const LV={easy:{name:'Coin Flip',desc:'copies your trades, random direction'},
+  moderate:{name:'Trend Follower',desc:'own trades · 20/50 average trend rule'},
+  pro:{name:'The Insider',desc:'peeks 10 candles ahead every 33 candles'}};
+const BOT={lev:5,size:.25,sl:2,tp:2.4,hold:96};
+// The Insider: every 33 candles (about 30 seconds at 1× speed) it peeks at the next 10 candles and trades that way
+const INS={every:33,ahead:10,first:4,lev:5,margin:.5,min:.001,bigEvery:3,bigLev:20};   // every 3rd trade at high leverage
+let E20=null,E50=null;
+function ema(arr,n){const k=2/(n+1),o=new Array(arr.length);let e=arr[0];for(let i=0;i<arr.length;i++){e=i?arr[i]*k+e*(1-k):arr[0];o[i]=e}return o}
+// Real Binance BTCUSDT perp 15m candles, all of 2024 (btc_2024_15m.json). Each candle is replayed in TICKS steps
+// along O -> low -> high -> C (green) or O -> high -> low -> C (red); the real path inside a candle is unknown.
+let DATA=null; const WARM=100, MAXLEN=300;
+const PARTS=50, LKEY='cft_last_part';
+
+// ---- saved progress (best effort: works without storage, just not across visits)
+const SK='gtc_stats_v1';
+let ST={games:0,cur:0,missions:0,lv:{},badges:{},daily:{}};
+try{const s=JSON.parse(localStorage.getItem(SK)); if(s&&typeof s==='object') ST={...ST,...s}}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}}
+function lvStat(l){return ST.lv[l]||(ST.lv[l]={g:0,w:0,cur:0,best:0,bal:0})}
+
+// ---- seeded random for the daily challenge (same candles and bot dice for everyone that UTC day)
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function today(){return new Date().toISOString().slice(0,10)}
+function seedOf(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+
+function pickStart(rng,daily){ // 50 equal parts of 2024; random part (random mode: not the last one played), random start inside it
+  const len=Math.floor(DATA.c.length/PARTS); let last=-1;
+  if(!daily){try{last=+localStorage.getItem(LKEY)}catch(e){}}
+  let part; do{part=Math.floor(rng()*PARTS)}while(!daily&&part===last&&PARTS>1);
+  if(!daily){try{localStorage.setItem(LKEY,String(part))}catch(e){}}
+  const lo=Math.max(WARM,part*len), hi=Math.min((part+1)*len, DATA.c.length-1)-MAXLEN-1;
+  return {part, i0:lo+Math.floor(rng()*Math.max(1,hi-lo))};
+}
+
+// ---- missions: one per game
+const MISSIONS=[
+  {t:'Up 5%+ in 3 trades or fewer', ok:Y=>Y.bal>=105&&Y.trades>=1&&Y.trades<=3},
+  {t:'Trade, never drop below $85', ok:Y=>Y.trades>=1&&Y.low>=85},
+  {t:'Win a trade at 10×+', ok:Y=>Y.lev10},
+  {t:'Make 3 winning trades', ok:Y=>Y.wins>=3},
+  {t:'Finish above $115', ok:Y=>Y.bal>115},
+  {t:'Beat the bot using 5× or less', ok:(Y,win)=>win&&Y.maxLev<=5},
+];
+// ---- badges
+const BADGES=[
+  ['first','First win','Beat any bot'],
+  ['coin','Better than luck','Beat Coin Flip'],
+  ['trend','Trend breaker','Beat Trend Follower'],
+  ['insider','Caught the cheater','Beat The Insider'],
+  ['streak3','Hot streak','Win 3 games in a row'],
+  ['double','Doubled up','Finish with $200 or more'],
+  ['sniper','Sniper','Finish up 5%+ with 3 trades or fewer'],
+  ['steady','Steady hands','Finish up 5%+, never below $90'],
+  ['degen','Degen','Win a trade at 25× or more'],
+  ['comeback','Comeback','Get liquidated and still finish above $100'],
+  ['hodl','Beat the holder','Make more than just holding BTC'],
+  ['daily','Daily player','Finish a daily challenge'],
+  ['ten','Regular','Play 10 games'],
+];
+
+// ---- sound (Web Audio blips, no files)
+let AC=null, MUTE=false; try{MUTE=localStorage.getItem('gtc_mute')==='1'}catch(e){}
+function beep(f,d=.08,type='square',vol=.05,slide=0,delay=0){
+  if(MUTE) return;
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+    const t0=AC.currentTime+delay, o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t0+d);
+    g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0+d+.03);
+  }catch(e){}
+}
+const SND={open:()=>beep(660,.05),
+  win:()=>{beep(660,.07);beep(990,.11,'square',.05,0,.07)},
+  loss:()=>beep(240,.14,'triangle',.08,180),
+  liq:()=>beep(170,.45,'sawtooth',.08,40),
+  flash:()=>{beep(1320,.04,'square',.03);beep(1320,.04,'square',.03,0,.08)},
+  end:()=>[523,659,784].forEach((f,i)=>beep(f,.13,'triangle',.06,0,i*.11))};
+function muteUI(){$('mute').textContent='Sound '+(MUTE?'off':'on');$('mute').setAttribute('aria-pressed',String(MUTE))}
+
+function newGame(){
+  const keep=S?{speed:S.speed,lev:S.lev,size:S.size}:{speed:1,lev:5,size:.25};
+  const daily=MODE==='daily', date=today(), rng=daily?mulberry(seedOf('gtc|'+date)):Math.random;
+  const pk=pickStart(rng,daily), i0=pk.i0;
+  S={candles:[],t:0,tick:0,paused:false,over:false,...keep,maxc:LEN,daily,date,rng,
+     you:{bal:START,trades:0,wins:0,best:0,worst:0,peak:START,dd:0,low:START,liqs:0,maxLev:0,lev10:false,lev25:false},
+     bot:{bal:START,trades:0,wins:0},pos:null,bp:null,level:LEVEL,eq:[[START,START]],flashCool:0,flashUntil:0,nextPeek:INS.first};
+  S.mission=MISSIONS[Math.floor(rng()*MISSIONS.length)];
+  S.i=i0; S.i0=i0; S.part=pk.part;
+  for(let j=i0-WARM;j<i0;j++) S.candles.push({o:DATA.o[j],h:DATA.h[j],l:DATA.l[j],c:DATA.c[j],j});
+  S.price=DATA.o[i0]; S.first=S.price;
+  S.candles.push({o:S.price,h:S.price,l:S.price,c:S.price,j:i0});
+  $('log').textContent=`${daily?`Daily ${date}`:`Game started`} · date hidden until the end`;
+  $('mission').innerHTML=`Mission: <b>${S.mission.t}</b>`;
+  $('tip').hidden=!!ST.tipSeen;
+  $('bName').textContent=LV[LEVEL].name;
+  $('flash').hidden=true; $('tbar').setAttribute('aria-valuemax',String(LEN));
+  $('over').hidden=true; $('menu').hidden=true; S.paused=false; $('pause').textContent='Pause'; ui();
+}
+function when(j){const d=new Date(Date.parse(DATA.start)+j*DATA.step*1000);return d.toISOString().slice(0,16).replace('T',' ')}
+function pathAt(j,k){ // price at tick k (1..TICKS) inside real candle j
+  const o=DATA.o[j],h=DATA.h[j],l=DATA.l[j],c=DATA.c[j];
+  const pts=c>=o?[o,l,h,c]:[o,h,l,c];
+  const f=k/TICKS*3, s=Math.min(2,Math.floor(f)), u=f-s;
+  return pts[s]+(pts[s+1]-pts[s])*u;
+}
+function step(){
+  const j=S.i, k=S.tick%TICKS+1;
+  S.price=pathAt(j,k);
+  const c=S.candles[S.candles.length-1];
+  c.h=Math.max(c.h,S.price);c.l=Math.min(c.l,S.price);c.c=S.price;
+  S.tick++;
+  checkExits(); botExits();
+  if(S.over) return;
+  const ye=eqs()[0]; if(ye<S.you.low) S.you.low=ye;
+  if(S.tick%TICKS===0){
+    S.i++; S.t++;
+    const e=eqs(); S.eq.push([e[0],e[1]]);
+    if(S.t>=S.maxc||S.i>=DATA.c.length-1){ end('Time\'s up'); return; }
+    S.price=DATA.o[S.i];
+    S.candles.push({o:S.price,h:S.price,l:S.price,c:S.price,j:S.i});
+    if(S.candles.length>200) S.candles.shift();
+    news();
+    botDecide();
+  }
+  if(S.flashUntil&&S.tick>=S.flashUntil){ $('flash').hidden=true; S.flashUntil=0; }
+}
+// ---- news flashes: read only from candles that have finished (no peeking)
+function news(){
+  if(S.flashCool>0){S.flashCool--;return}
+  const j=S.i-1, D=DATA; let rs=0; for(let q=j-20;q<j;q++) rs+=D.h[q]-D.l[q];
+  const avg=rs/20, rng=D.h[j]-D.l[j];
+  let hi=-Infinity,lo=Infinity; for(let q=j-96;q<j;q++){hi=Math.max(hi,D.h[q]);lo=Math.min(lo,D.l[q])}
+  const m1=D.c[j]/D.c[j-4]-1;
+  let msg=null;
+  if(D.c[j]>hi) msg=['BREAKOUT','new 24h high'];
+  else if(D.c[j]<lo) msg=['BREAKDOWN','new 24h low'];
+  else if(rng>3*avg) msg=['VOL SPIKE',`candle ${(rng/avg).toFixed(1)}× the usual size`];
+  else if(Math.abs(m1)>.015) msg=[m1>0?'BIG PUMP':'BIG DUMP',`${m1>0?'+':''}${(m1*100).toFixed(1)}% in the last hour`];
+  if(!msg) return;
+  $('flash').innerHTML=`${msg[0]}<small>${msg[1]}</small>`; $('flash').hidden=false;
+  S.flashUntil=S.tick+3*TICKS; S.flashCool=20; SND.flash();
+  log(`NEWS: ${msg[0]} · ${msg[1]}`);
+}
+// ---- independent bots (moderate / pro). They see only finished candles, except the Insider, which cheats by design.
+function botDecide(){
+  if(S.level==='easy'||S.over) return;
+  const B=S.bot, bp=S.bp;
+  if(bp&&S.i-bp.j0>=(bp.hold||BOT.hold)){ botClose(S.level==='pro'?'peek done':'time'); }
+  if(S.bp||B.bal<1) return;
+  const j=S.i-1; let side=0;               // j = last finished candle
+  if(S.level==='moderate'){
+    const c=DATA.c;
+    if(c[j]>E20[j]&&c[j-1]<=E20[j-1]&&E20[j]>E50[j]) side=1;
+    else if(c[j]<E20[j]&&c[j-1]>=E20[j-1]&&E20[j]<E50[j]) side=-1;
+  } else if(S.level==='pro'){
+    if(S.t<S.nextPeek) return;
+    S.nextPeek=S.t+INS.every;
+    const k=Math.min(S.i+INS.ahead-1,DATA.c.length-1), mv=DATA.c[k]/S.price-1;   // cheat: close 10 candles from now
+    log('The Insider peeked at the next 10 candles');
+    if(Math.abs(mv)<INS.min) return;
+    side=mv>0?1:-1;
+  }
+  if(!side) return;
+  const pro=S.level==='pro', big=pro&&(S.insN=(S.insN||0)+1)%INS.bigEvery===0, lev=pro?(big?INS.bigLev:INS.lev):BOT.lev, m=B.bal*(pro?INS.margin:BOT.size); B.bal-=m;
+  S.bp={side,entry:S.price,margin:m,lev,j0:S.i,hold:pro?INS.ahead:BOT.hold};
+  log(`${LV[S.level].name} opened ${side>0?'LONG':'SHORT'} ${lev}× at ${fmt(S.price)}`);
+}
+function peekWinner(i,entry){ // cheat: replay the coming candles the same way the game will play them
+  const up=entry*(1+BOT.tp/100), dn=entry*(1-BOT.sl/100), upS=entry*(1-BOT.tp/100), dnS=entry*(1+BOT.sl/100);
+  let longDone=0, shortDone=0;
+  for(let j=i;j<Math.min(i+BOT.hold,DATA.c.length);j++){
+    const o=DATA.o[j],h=DATA.h[j],l=DATA.l[j],c=DATA.c[j], pts=c>=o?[l,h]:[h,l];
+    for(const p of pts){
+      if(!longDone){ if(p<=dn) longDone=-1; else if(p>=up) longDone=1; }
+      if(!shortDone){ if(p>=dnS) shortDone=-1; else if(p<=upS) shortDone=1; }
+    }
+    if(longDone&&shortDone) break;
+  }
+  if(longDone===1&&shortDone!==1) return 1;
+  if(shortDone===1&&longDone!==1) return -1;
+  return 0;
+}
+function botExits(){
+  const bp=S.bp; if(!bp||S.level==='easy') return;
+  const mv=bp.side*(S.price/bp.entry-1)*100;
+  if(mv<=-95/bp.lev) botClose('liq',null,true);
+  else if(mv<=-BOT.sl) botClose('stop',bp.entry*(1-bp.side*BOT.sl/100));
+  else if(S.level!=='pro'&&mv>=BOT.tp) botClose('target',bp.entry*(1+bp.side*BOT.tp/100));
+}
+function botClose(why,px,liq){
+  const bp=S.bp; if(!bp) return;
+  const r=liq?-bp.margin:Math.max(-bp.margin,bp.side*((px??S.price)/bp.entry-1)*bp.lev*bp.margin);
+  S.bot.bal+=bp.margin+r; S.bot.trades++; if(r>0)S.bot.wins++; S.bp=null;
+  log(`${LV[S.level].name} closed (${why}) ${r>=0?'+':''}$${r.toFixed(2)}`);
+}
+function pnl(p,side,px,m){return side*((px??S.price)/p.entry-1)*p.lev*(m??p.margin)}
+function eqs(){ // [your equity, bot equity, your open PnL] at the current price
+  const p=S.pos, bp=S.bp;
+  const yOpen=p&&!p.yDone?Math.max(-p.margin,pnl(p,p.side)):0, bOpen=p&&!p.bDone?Math.max(-p.bmargin,pnl(p,p.bside,null,p.bmargin)):0;
+  const bpO=bp?Math.max(-bp.margin,bp.side*(S.price/bp.entry-1)*bp.lev*bp.margin):0;
+  return [S.you.bal+(p&&!p.yDone?p.margin+yOpen:0), S.bot.bal+(p&&!p.bDone?p.bmargin+bOpen:0)+(bp?bp.margin+bpO:0), yOpen];
+}
+function checkExits(){
+  const p=S.pos; if(!p) return;
+  // stop/target fill at their own level (the path inside a candle is continuous, so price passes through the level);
+  // liquidation = the whole margin is lost once price moves 95%/leverage against the trade
+  const lvl=(side,pct)=>p.entry*(1+side*pct/100);
+  const hit=(side,pct)=>side*(S.price/p.entry-1)*100<=pct;          // pct negative = adverse
+  const reach=(side,pct)=>side*(S.price/p.entry-1)*100>=pct;
+  const liqPct=-95/p.lev;
+  if(!p.yDone){
+    if(hit(p.side,liqPct)) closeYou('LIQUIDATED',null,true);
+    else if(p.sl>0&&hit(p.side,-p.sl)) closeYou('stop',lvl(p.side,-p.sl));
+    else if(p.tp>0&&reach(p.side,p.tp)) closeYou('target',lvl(p.side,p.tp));
+  }
+  if(!S.pos) return;
+  if(!p.bDone){
+    if(hit(p.bside,liqPct)) closeBot('liq',null,true);
+    else if(p.sl>0&&hit(p.bside,-p.sl)) closeBot('stop',lvl(p.bside,-p.sl));
+    else if(p.tp>0&&reach(p.bside,p.tp)) closeBot('target',lvl(p.bside,p.tp));
+  }
+  if(p.yDone&&p.bDone) S.pos=null;
+}
+function open(side){
+  if(!S||S.pos||S.over||S.you.bal<1) return;
+  const m=S.you.bal*S.size;
+  const copy=S.level==='easy'&&S.bot.bal>=1;
+  S.pos={side,bside:S.rng()<.5?1:-1,entry:S.price,lev:S.lev,margin:m,bmargin:copy?S.bot.bal*S.size:0,
+         sl:Math.max(0,+$('sl').value||0),tp:Math.max(0,+$('tp').value||0),yDone:false,bDone:!copy,t0:S.t};
+  S.you.bal-=m; if(copy) S.bot.bal-=S.pos.bmargin;
+  S.you.maxLev=Math.max(S.you.maxLev,S.lev);
+  log(`You: ${side>0?'LONG':'SHORT'} ${S.lev}× at ${fmt(S.price)}`+(copy?` · bot flipped ${S.pos.bside>0?'LONG':'SHORT'}`:''));
+  SND.open(); ui();
+}
+function closeYou(why,px,liq){
+  const p=S.pos; if(!p||p.yDone) return;
+  let r=liq?-p.margin:Math.max(-p.margin,pnl(p,p.side,px)); S.you.bal+=p.margin+r; p.yDone=true;
+  const Y=S.you; Y.trades++; if(r>0){Y.wins++; if(p.lev>=10)Y.lev10=true; if(p.lev>=25)Y.lev25=true}
+  if(liq) Y.liqs++;
+  Y.best=Math.max(Y.best,r); Y.worst=Math.min(Y.worst,r);
+  Y.peak=Math.max(Y.peak,Y.bal); Y.dd=Math.max(Y.dd,1-Y.bal/Y.peak); Y.low=Math.min(Y.low,Y.bal);
+  log(`You closed (${why}) ${r>=0?'+':''}$${r.toFixed(2)}`, r>=0?'up':'down');
+  if(!S.over){ liq?SND.liq():r>0?SND.win():SND.loss(); }
+  // bot exits with you unless its own stop/target already hit
+  if(!p.bDone) closeBot('with you',px&&why!=='LIQUIDATED'?px:null);
+  if(p.yDone&&p.bDone) S.pos=null;
+  if(Y.bal<1) end('Busted');
+  ui();
+}
+function closeBot(why,px,liq){
+  const p=S.pos; if(!p||p.bDone) return;
+  let r=liq?-p.bmargin:Math.max(-p.bmargin,pnl(p,p.bside,px,p.bmargin)); S.bot.bal+=p.bmargin+r; p.bDone=true;
+  S.bot.trades++; if(r>0)S.bot.wins++;
+}
+const pct=x=>`${x>=0?'+':''}${(x*100).toFixed(1)}%`;
+function end(why){
+  if(S.over) return; S.over=true;
+  if(S.pos&&!S.pos.yDone) closeYou('end');
+  if(S.pos&&!S.pos.bDone) closeBot('end');
+  S.pos=null;
+  if(S.bp) botClose('end');
+  $('flash').hidden=true;
+  const Y=S.you,B=S.bot, diff=Y.bal-B.bal, win=diff>0&&Y.trades>0, ret=Y.bal/START-1, hold=S.price/S.first-1, name=LV[S.level].name;
+  S.eq.push([Y.bal,B.bal]);
+  // ---- records
+  const L=lvStat(S.level), prevBal=L.bal, prevBest=L.best;
+  ST.games++; L.g++;
+  if(win){L.w++;L.cur++;ST.cur=(ST.cur||0)+1}else{L.cur=0;ST.cur=0}
+  L.best=Math.max(L.best,L.cur); L.bal=Math.max(L.bal,Y.bal);
+  const newBal=Y.trades>0&&Y.bal>prevBal&&L.g>1, newStreak=L.cur>prevBest&&L.cur>=2;
+  const mOk=!!S.mission.ok(Y,win); if(mOk) ST.missions=(ST.missions||0)+1;
+  let dailyBest=null, dailyNew=false;
+  if(S.daily){
+    for(const k in ST.daily) if(!k.startsWith(S.date)) delete ST.daily[k];
+    const k=`${S.date}|${S.level}|${S.maxc}`, had=k in ST.daily; dailyNew=had&&Y.bal>ST.daily[k];
+    if(!had||dailyNew) ST.daily[k]=Y.bal; dailyBest=ST.daily[k];
+  }
+  // ---- badges
+  const got=new Set(Object.keys(ST.badges)), fresh=[];
+  const earn=id=>{if(!got.has(id)){ST.badges[id]=true;got.add(id);fresh.push(id)}};
+  if(win){earn('first'); earn({easy:'coin',moderate:'trend',pro:'insider'}[S.level])}
+  if(ST.cur>=3) earn('streak3');
+  if(Y.bal>=200) earn('double');
+  if(Y.bal>=105&&Y.trades>=1&&Y.trades<=3) earn('sniper');
+  if(Y.bal>=105&&Y.trades>=1&&Y.low>=90) earn('steady');
+  if(Y.lev25) earn('degen');
+  if(Y.liqs>0&&Y.bal>START) earn('comeback');
+  if(Y.trades>0&&ret>0&&ret>hold) earn('hodl');
+  if(S.daily) earn('daily');
+  if(ST.games>=10) earn('ten');
+  save();
+  // ---- grade + comment
+  let pts=0; if(win)pts+=2; if(ret>0)pts++; if(ret>.2)pts++; if(Y.trades&&Y.dd<.25)pts++; if(Y.liqs)pts--; if(!Y.trades)pts=0;
+  const G=!Y.trades?'–':pts>=5?'A':pts>=4?'B':pts>=3?'C':pts>=2?'D':'F';
+  const notes=[];
+  if(!Y.trades) notes.push('No trades, no grade.');
+  if(Y.liqs) notes.push(`Liquidated ${Y.liqs}×. Lower leverage keeps you in the game.`);
+  if(Y.trades>40) notes.push(`${Y.trades} trades is a lot of clicking.`);
+  if(Y.lev25&&ret>0) notes.push('Big leverage paid off this time. It won\'t always.');
+  if(Y.trades) notes.push(ret>hold?'You beat just holding BTC.':'Just holding BTC did better.');
+  $('oT').textContent=why==='Busted'?'Busted':!Y.trades?'No trades':win?'You win!':'Bot wins';
+  $('oGrade').textContent=G;
+  $('oNotes').textContent=notes[0]||'';
+  const wr=Y.trades?Math.round(Y.wins/Y.trades*100):0;
+  $('oBody').innerHTML=`<div class="tick ${Y.bal>=START?'up':'down'}">$${Y.bal.toFixed(2)} <span class="mini">(${pct(ret)})</span></div>
+   <div class="mini">${Y.trades} trade${Y.trades===1?'':'s'} · ${wr}% win · ${(Y.dd*100).toFixed(0)}% max drop</div>
+   <div class="mini">Bot <b>$${B.bal.toFixed(2)}</b> · Hold <b>$${(START*(1+hold)).toFixed(2)}</b> · by $${Math.abs(diff).toFixed(2)}</div>
+   <div class="mini">${when(S.i0)} → ${when(S.i)} UTC</div>`;
+  const res=[];
+  if(newBal||newStreak||(S.daily&&dailyNew)) res.push(`<div class="newpb">NEW BEST${newStreak?` · ${L.cur} wins in a row`:''}</div>`);
+  res.push(`<div class="${mOk?'newpb':'mini'}">Mission ${mOk?'done':'missed'}</div>`);
+  if(fresh.length) res.push(`<div class="badges" style="margin-top:4px">${fresh.map(id=>`<span class="badge new">+ ${BADGES.find(x=>x[0]===id)[1]}</span>`).join('')}</div>`);
+  $('oRes').innerHTML=res.join('');
+  S.share=`Guess the Candle · ${S.daily?'Daily '+S.date:'Random game'} · ${S.maxc} candles · vs ${name}\nYou $${Y.bal.toFixed(2)} (${pct(ret)}) · Bot $${B.bal.toFixed(2)} · Grade ${G}${mOk?' · mission done':''}`;
+  $('shareTxt').hidden=true; $('copy').textContent='Copy result';
+  $('over').hidden=false; drawEq(); SND.end(); ui();
+}
+function drawEq(){
+  const c=$('ech'), g=c.getContext('2d'), dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight;
+  c.width=W*dpr; c.height=H*dpr; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const e=S.eq; if(e.length<2||!W) return;
+  let hi=START,lo=START; e.forEach(([a,b])=>{hi=Math.max(hi,a,b);lo=Math.min(lo,a,b)});
+  const pad=(hi-lo)*.12||1; hi+=pad; lo-=pad;
+  const x=i=>4+(W-8)*i/(e.length-1), y=v=>4+(H-8)*(1-(v-lo)/(hi-lo));
+  const line=(k,dash,col,w)=>{g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w;g.beginPath();e.forEach((v,i)=>i?g.lineTo(x(i),y(v[k])):g.moveTo(x(i),y(v[k])));g.stroke()};
+  g.setLineDash([1,4]); g.strokeStyle=C.faint; g.lineWidth=1; g.beginPath(); g.moveTo(0,y(START)); g.lineTo(W,y(START)); g.stroke();
+  line(1,[5,4],C.dim,1.5); line(0,[],C.paper,2); g.setLineDash([]);
+}
+function fmt(x){return x>=1000?x.toFixed(1):x>=10?x.toFixed(3):x.toFixed(4)}
+function log(s,c){const d=document.createElement('div');if(c)d.className=c;d.textContent=`[${String(S.t).padStart(3,'0')}] `+s;const L=$('log');if(L.firstChild&&L.firstChild.nodeType===3)L.textContent='';L.prepend(d)}
+function stats(o){return `${o.trades} trades · win ${o.trades?Math.round(o.wins/o.trades*100):0}%`}
+function botWaiting(){
+  if(S.level==='easy') return ' · copies you when you open';
+  if(S.level==='pro') return ' · waiting for a peek';
+  const j=S.i-1, up=E20[j]>E50[j], above=DATA.c[j]>E20[j];
+  return ` · trend ${up?'up':'down'}, waiting for price to cross ${up?'above':'below'} its 20-avg${up===above?' again':''}`;
+}
+function ui(){
+  const ch=S.price/S.first-1, M=S.maxc;
+  $('px').textContent=fmt(S.price); $('px').className='tick '+(S.price>=S.candles[S.candles.length-1].o?'up':'down');
+  $('chg').textContent=`${ch>=0?'+':''}${(ch*100).toFixed(2)}%`; $('chg').className='chg '+(ch>=0?'up':'down');
+  { const ticksLeft=Math.max(0,(M-S.t)*TICKS-(S.tick%TICKS)), secs=Math.ceil(ticksLeft*90/S.speed/1000), frac=ticksLeft/(M*TICKS);
+    $('tfill').style.width=(frac*100).toFixed(2)+'%'; $('tbar').setAttribute('aria-valuenow',String(M-S.t));
+    $('tleft').textContent=S.over?'game over':S.paused?`paused · ${M-S.t} candles left`:`≈ ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} left`;
+    $('timer').classList.toggle('hurry',!S.over&&!S.paused&&secs<=60); }
+  $('candles').textContent=`${S.t}/${M}`;
+  $('clock').textContent=S.daily?'daily':'';
+  const p=S.pos, [yEq,bEq,yOpen]=eqs(), bp=S.bp;
+  $('yBal').textContent='$'+yEq.toFixed(2); $('yBal').className='bal '+(yEq>=START?'up':'down');
+  $('bBal').textContent='$'+bEq.toFixed(2);
+  $('yStats').textContent=`${S.you.trades} trade${S.you.trades===1?'':'s'}`;
+  $('bStats').textContent=S.bot.bal<1&&!bp&&!(p&&!p.bDone)?'busted':bp?`in a ${bp.side>0?'long':'short'}`:(S.level==='easy'&&p&&!p.bDone)?`in a ${p.bside>0?'long':'short'}`:S.level==='pro'&&!S.over?`next peek in ${Math.max(0,S.nextPeek-S.t)}`:'waiting';
+  const busy=!!(p&&!p.yDone);
+  $('bL').disabled=$('bS').disabled=!!p||S.over; $('bC').hidden=!busy||S.over;
+  // settings only apply to the next trade, so lock them while one is open
+  document.querySelectorAll('#lev button,#size button,#sl,#tp').forEach(b=>b.disabled=!!p);
+  if(busy){
+    const liq=p.entry*(1-p.side*.95/p.lev);
+    $('pos').innerHTML=`<b>${p.side>0?'LONG':'SHORT'} ${p.lev}×</b> · $${p.margin.toFixed(2)} · liq ${fmt(liq)}<br>PnL <b class="${yOpen>=0?'up':'down'}">${yOpen>=0?'+':''}$${yOpen.toFixed(2)}</b> <span class="mini">(${(yOpen/p.margin*100).toFixed(1)}%)</span>`;
+  } else if(p&&!p.bDone){ $('pos').innerHTML='<span class="mini">Bot still in its trade…</span>'; }
+  else $('pos').innerHTML='';
+}
+function menuUI(){
+  document.querySelectorAll('[data-st]').forEach(el=>{const L=ST.lv[el.dataset.st];
+    el.textContent=L&&L.g?`${L.g} played · ${L.w} won · best $${L.bal.toFixed(0)}`:'new'});
+  const n=Object.keys(ST.badges).length;
+  $('bCount').textContent=`${n}/${BADGES.length}`;
+  $('badges').innerHTML=BADGES.map(([id,t,d])=>`<span class="badge ${ST.badges[id]?'got':''}" title="${d}">${t}${ST.badges[id]?'':` · ${d}`}</span>`).join('');
+  if(MODE==='daily'){const k=`${today()}|${LEVEL}|${LEN}`, b=ST.daily[k];
+    $('mInfo').textContent=`Same candles for everyone today${b!=null?` · your best $${b.toFixed(2)}`:''}`;}
+  else $('mInfo').textContent='';
+}
+function showMenu(){S.paused=true;$('over').hidden=true;menuUI();$('menu').hidden=false}
+const C=(()=>{const cs=getComputedStyle(document.documentElement);const g=n=>cs.getPropertyValue(n).trim();return {ink:g('--ink'),paper:g('--paper'),dim:g('--dim'),faint:g('--faint'),panel:g('--panel')}})();
+function draw(){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const n=Math.max(30,Math.floor(W/9)), cs=S.candles.slice(-n);
+  let hi=-Infinity,lo=Infinity; cs.forEach(c=>{hi=Math.max(hi,c.h);lo=Math.min(lo,c.l)});
+  const p=S.pos; if(p&&!p.yDone){hi=Math.max(hi,p.entry);lo=Math.min(lo,p.entry)}
+  const pad=(hi-lo)*.08||1; hi+=pad; lo-=pad;
+  const R=58, y=v=>8+(H-24)*(1-(v-lo)/(hi-lo)), cw=(W-R)/n;
+  ctx.font='11px IBM Plex Mono, monospace'; ctx.fillStyle=C.dim; ctx.strokeStyle=C.faint; ctx.setLineDash([2,4]); ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4, yy=Math.round(y(v))+.5; ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W-R,yy);ctx.stroke(); ctx.fillText(fmt(v),W-R+6,yy+4)} ctx.setLineDash([]);
+  cs.forEach((c,i)=>{
+    const x=i*cw+cw/2, up=c.c>=c.o; ctx.strokeStyle=C.paper; ctx.fillStyle=C.paper; ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(Math.round(x)+.5,y(c.h));ctx.lineTo(Math.round(x)+.5,y(c.l));ctx.stroke();
+    const t=y(Math.max(c.o,c.c)), b=y(Math.min(c.o,c.c)), w=Math.max(1,cw*.7), h=Math.max(1,b-t);
+    if(up){ ctx.fillStyle=C.panel; ctx.fillRect(x-w/2,t,w,h); ctx.strokeRect(Math.round(x-w/2)+.5,Math.round(t)+.5,Math.max(1,Math.round(w)-1),Math.max(1,Math.round(h))); }
+    else ctx.fillRect(x-w/2,t,w,h);
+  });
+  const ly=y(S.price); ctx.fillStyle=C.paper; ctx.fillRect(W-R,ly-8,R,16); ctx.fillStyle=C.ink; ctx.fillText(fmt(S.price),W-R+4,ly+4);
+  if(p&&!p.yDone){
+    const ey=Math.round(y(p.entry))+.5; ctx.setLineDash([6,4]); ctx.strokeStyle=C.paper;
+    ctx.beginPath();ctx.moveTo(0,ey);ctx.lineTo(W-R,ey);ctx.stroke();
+    const lines=[[p.sl,-1,C.dim,'SL'],[p.tp,1,C.dim,'TP']]; ctx.fillStyle=C.paper; ctx.fillText(p.side>0?'ENTRY LONG':'ENTRY SHORT',4,ey-3); ctx.setLineDash([2,3]);
+    lines.forEach(([v,s,col,l])=>{ if(v>0){const yy=Math.round(y(p.entry*(1+p.side*s*v/100)))+.5; ctx.strokeStyle=col; ctx.globalAlpha=.6; ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W-R,yy);ctx.stroke(); ctx.globalAlpha=1; ctx.fillStyle=col; ctx.fillText(l,4,yy-3)} });
+    ctx.setLineDash([]);
+  }
+}
+let last=performance.now(), acc=0;
+function loop(now){
+  const dt=Math.min(now-last,500); last=now;
+  if(!S.paused&&!S.over){acc+=dt*S.speed; while(acc>=90){acc-=90; step(); if(S.over)break;} ui();}
+  draw(); requestAnimationFrame(loop);
+}
+function seg(id,key,cast=Number){$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;[...$(id).querySelectorAll('button[data-v]')].forEach(x=>x.classList.toggle('on',x===b));S[key]=cast(b.dataset.v)})}
+seg('lev','lev'); seg('size','size'); seg('speed','speed');
+function mseg(id,set){$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;[...$(id).querySelectorAll('button[data-v]')].forEach(x=>x.classList.toggle('on',x===b));set(b.dataset.v);menuUI()})}
+mseg('mLen',v=>LEN=+v); mseg('mMode',v=>MODE=v);
+$('pause').onclick=()=>{S.paused=!S.paused;$('pause').textContent=S.paused?'Resume':'Pause';ui()};
+$('bL').onclick=()=>open(1); $('bS').onclick=()=>open(-1); $('bC').onclick=()=>closeYou('manual');
+$('again').onclick=()=>newGame();
+$('toMenu').onclick=showMenu;
+$('copy').onclick=()=>{
+  const t=S.share||'', show=()=>{const a=$('shareTxt');a.value=t;a.hidden=false;a.focus();a.select();$('copy').textContent='Select and copy'};
+  try{navigator.clipboard.writeText(t).then(()=>{$('copy').textContent='Copied'},show)}catch(e){show()}
+};
+$('tipOk').onclick=()=>{ST.tipSeen=true;save();$('tip').hidden=true};
+const tog=(btn,box)=>{$(btn).onclick=()=>{const o=$(box).hidden;$(box).hidden=!o;$(btn).setAttribute('aria-expanded',String(o))}};
+tog('bdgBtn','badges'); tog('helpBtn','help');
+$('mute').onclick=()=>{MUTE=!MUTE;try{localStorage.setItem('gtc_mute',MUTE?'1':'0')}catch(e){};muteUI();if(!MUTE)SND.open()};
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b)return;LEVEL=b.dataset.l;[...document.querySelectorAll('.lvl')].forEach(x=>x.classList.toggle('on',x===b));menuUI()});
+$('start').onclick=()=>newGame();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!$('menu').hidden||!S||!$('over').hidden)return;const k=e.key.toLowerCase();if(k==='l')open(1);else if(k==='s')open(-1);else if(k==='c')closeYou('manual');else if(k===' '){e.preventDefault();$('pause').click()}});
+muteUI(); menuUI();
+$('log').textContent='Loading 2024 BTC candles…';
+fetch('btc_2024_15m.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;E20=ema(d.c,20);E50=ema(d.c,50);$('start').disabled=false;$('start').textContent='Start game';newGame();S.paused=true;showMenu();requestAnimationFrame(loop)}).catch(e=>{$('log').textContent='Could not load the BTC data file ('+e.message+'). Reload the page to try again.'});
+})();
+</script>
+</body>
+</html>

@@ -116,6 +116,30 @@ footer{position:relative;z-index:2;padding:0 32px 70px;font-size:12px;color:var(
   html{scroll-behavior:auto}
   .cur{animation:none}
 }
+
+/* data work cards */
+.cases{margin-top:26px;display:grid;gap:2px;max-width:560px}
+.case{display:grid;grid-template-columns:1fr 132px;gap:6px 18px;background:var(--panel);padding:15px 16px;border-left:3px solid var(--acc);align-items:center}
+.case strong{font-weight:500;color:var(--white)}
+.case p{color:var(--dim);font-size:13px;line-height:1.5;margin:0}
+.case p b{color:var(--text);font-weight:500}
+.case .viz{grid-row:1/3;grid-column:2}
+.case .viz svg{display:block;width:132px;height:64px}
+.case p.get{color:var(--acc);font-size:13px}
+.case p.get a{color:var(--acc);text-underline-offset:3px}
+.case .tag{font-size:11px;color:var(--dim)}
+.research{margin-top:16px;font-size:13px;color:var(--dim);max-width:54ch}
+.research a{color:var(--text);text-underline-offset:3px}
+@media (max-width:560px){.case{grid-template-columns:1fr}.case .viz{grid-row:auto!important;grid-column:1;margin-top:6px}}
+
+/* client reviews */
+.reviews{margin-top:24px;display:grid;gap:2px;max-width:560px}
+.rev{background:var(--panel);padding:14px 16px;border-left:3px solid var(--white)}
+.rev q{display:block;font-family:PlexThai,Plex,sans-serif;color:var(--white);quotes:"\201C" "\201D"}
+.rev .en{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.rev cite{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:8px}
+.score{font-size:13px;color:var(--dim);margin-top:22px}
+.score b{color:var(--white);font-weight:500}
 </style>
 <script type="importmap">{"imports":{"three":"./../vendor/three.module.min.js"}}</script>
 </head>
@@ -171,6 +195,22 @@ footer{position:relative;z-index:2;padding:0 32px 70px;font-size:12px;color:var(
       <li>Formatting that follows your template and style guide</li>
     </ul>
     <p class="now">Recent project: <em>a four-file portfolio analysis package</em>, delivered and approved via Fastwork.</p>
+    <div class="cases" aria-label="Data work examples">
+      <div class="case"><strong>Team task sheet cleanup</strong><p>A shared Google Sheet with 5 team tabs in English and Korean. <b>Broken dates fixed, a live summary tab added.</b> Unclear rows were flagged, not deleted.</p>
+        <p class="get">You get: a clean sheet and a summary that updates itself.</p>
+        <p class="th">จัดระเบียบ Google Sheet ของทีม แก้วันที่ผิด เพิ่มหน้าสรุปอัตโนมัติ</p>
+        <div class="viz" style="grid-row:1/5" aria-hidden="true"><svg viewBox="0 0 132 64"><text x="0" y="14" fill="#5D5D5D" font-size="10" font-family="Plex">before</text><text x="0" y="28" fill="#D5D5D5" font-size="11" font-family="Plex" text-decoration="line-through">11/132026</text><text x="0" y="46" fill="#5D5D5D" font-size="10" font-family="Plex">after</text><text x="0" y="60" fill="var(--acc)" font-size="11" font-family="Plex">2026-11-13</text></svg></div></div>
+      <div class="case"><strong>Café sales analysis</strong><p>11 days of sales from a café in Ubon. <b>15 of 37 menu items sold 2 or fewer.</b> Most money came in between 11:00 and 15:00.</p>
+        <p class="get">You get: a short report on what sells, when, and what to change.</p>
+        <p class="th">วิเคราะห์ยอดขายร้านกาแฟ 11 วัน หาเมนูที่ขายไม่ออกและช่วงเวลาขายดี</p>
+        <div class="viz" style="grid-row:1/5" aria-hidden="true"><svg viewBox="0 0 132 64"><rect x="0" y="6" width="88" height="16" fill="var(--acc)"/><text x="92" y="18" fill="#D5D5D5" font-size="9" font-family="Plex">22</text><text x="0" y="34" fill="#5D5D5D" font-size="8" font-family="Plex">sold 3+</text><rect x="0" y="40" width="60" height="16" fill="#5D5D5D"/><text x="64" y="52" fill="#D5D5D5" font-size="9" font-family="Plex">15</text><text x="0" y="64" fill="#5D5D5D" font-size="8" font-family="Plex">sold 0–2</text></svg></div></div>
+      <div class="case"><strong>Café sales dashboard</strong><p>Sales from the counter and delivery apps in one file: <b>net after app fees, profit, food cost %</b>, busy hours and slow sellers. Pick a month and the numbers update. <span class="tag">(sample file, synthetic data)</span></p>
+        <p class="get">You get: a working file you can keep updating. <a href="../data/cafe-sales-dashboard-sample.xlsx" download>Download the sample</a></p>
+        <p class="th">ตัวอย่าง Dashboard ร้านกาแฟ: ยอดขาย หักค่า GP กำไร ต้นทุน ช่วงเวลาขายดี</p>
+        <div class="viz" style="grid-row:1/5" aria-hidden="true"><svg viewBox="0 0 132 64"><rect x="0.0" y="23" width="12" height="33" fill="var(--acc)"/><rect x="16.5" y="23" width="12" height="33" fill="var(--acc)"/><rect x="33.0" y="19" width="12" height="37" fill="var(--acc)"/><rect x="49.5" y="15" width="12" height="41" fill="var(--acc)"/><rect x="66.0" y="9" width="12" height="47" fill="var(--acc)"/><rect x="82.5" y="12" width="12" height="44" fill="var(--acc)"/><rect x="99.0" y="7" width="12" height="49" fill="#5D5D5D"/><rect x="115.5" y="4" width="12" height="52" fill="#5D5D5D"/><line x1="0" y1="56.5" x2="132" y2="56.5" stroke="#5D5D5D"/><text x="94" y="64" fill="#5D5D5D" font-size="8" font-family="Plex">forecast</text></svg></div></div>
+    </div>
+    <p class="research">Also: large-dataset research for tech and crypto teams, on the <a href="../data/?from=fastwork#research">full projects page</a>.</p>
+    <a class="more" href="../data/?from=fastwork">See all Excel and data projects</a>
     <p class="deal"><span>You provide:</span> your data, files or project brief<br><span>You receive:</span> <b>a completed .xlsx file within 1–3 days</b>, including one round of revisions</p>
     <a class="more" href="https://fastwork.co/user/shawn.natthaphong" target="_blank" rel="noopener">Request Excel work on Fastwork</a>
     <p class="th" style="margin-top:14px">จัดทำไฟล์ Excel วิเคราะห์การเงิน แดชบอร์ด และจัดระเบียบข้อมูล พร้อมสูตรคำนวณที่ใช้งานได้จริง</p>
@@ -196,6 +236,11 @@ footer{position:relative;z-index:2;padding:0 32px 70px;font-size:12px;color:var(
     <p class="prompt">shawn:~$ <span>./hire --now</span></p>
     <h2 id="hire-h">Ready to start your project?</h2>
     <p class="lead">Send your project details through Fastwork. I respond in Thai or English with a fixed quote, a delivery date and a clear scope of work.</p>
+    <p class="score"><b>5.0 ★</b> on Fastwork · 4 orders from 4 clients</p>
+    <div class="reviews" aria-label="Client reviews">
+      <figure class="rev"><q>ทำงานละเอียดมากค่ะ ตอบไว คุยง่ายมาก</q><span class="en">"Very detailed work, quick replies, very easy to talk to."</span><cite>Ivy N. · EN–TH game translation · Fastwork review, Nov 2026</cite></figure>
+      <figure class="rev"><q>ติดตามงานดีครับ</q><span class="en">"Great at following up on the work."</span><cite>Company client · Fastwork review, Nov 2026</cite></figure>
+    </div>
     <div class="ctas"><a class="cta" href="https://fastwork.co/user/shawn.natthaphong" target="_blank" rel="noopener">Hire me on Fastwork</a>
 </div>
     <p class="th" style="margin-top:16px">ติดต่อจ้างงานผ่าน Fastwork ได้เลยครับ สามารถสื่อสารได้ทั้งภาษาไทยและภาษาอังกฤษ</p>

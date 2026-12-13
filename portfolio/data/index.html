@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shawn — Excel and data projects</title>
+<meta name="description" content="Excel and data projects by Shawn: data cleaning, sales analysis and dashboards.">
+<style>
+@font-face{font-family:Pix;src:url(../fonts/silkscreen-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:PlexThai;src:url(../fonts/ibm-plex-sans-thai-thai-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#020202;--panel:#171717;--dim:#5D5D5D;--text:#D5D5D5;--white:#F2F2F2;--acc:#6CB2FF}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 15px/1.65 Plex,ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:1px dashed var(--white);outline-offset:4px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 32px}
+.mark{font-family:Pix;font-size:18px;text-decoration:none;color:var(--white)}
+.hire{font:500 13px Plex;color:var(--bg);background:var(--text);padding:9px 16px;text-decoration:none;border-radius:2px}
+main{max-width:720px;padding:40px 32px 80px}
+.prompt{color:var(--dim);font-size:13px;margin-bottom:18px}
+.prompt span{color:var(--text)}
+h1{font:500 clamp(26px,3.4vw,38px)/1.2 Plex;color:var(--white);margin-bottom:14px;letter-spacing:-.01em}
+.lead{max-width:56ch}
+.th{font-family:PlexThai,Plex,sans-serif;color:var(--dim);font-size:14px;margin-top:10px}
+article{margin-top:56px;border-left:3px solid var(--acc);padding-left:20px}
+article h2{font:500 21px/1.3 Plex;color:var(--white);margin-bottom:4px}
+.meta{font-size:12px;color:var(--dim);margin-bottom:16px}
+dl{display:grid;grid-template-columns:130px 1fr;gap:8px 16px;max-width:62ch}
+dt{color:var(--dim);font-size:13px;padding-top:2px}
+dd{font-size:14px}
+dd b{color:var(--acc);font-weight:500}
+dd ul{list-style:none}
+dd li::before{content:"+ ";color:var(--dim)}
+.chart{margin-top:20px;background:var(--panel);padding:18px 18px 14px;max-width:480px}
+.chart svg{display:block;width:100%;height:auto}
+.chart p{font-size:12px;color:var(--dim);margin-top:10px}
+table{border-collapse:collapse;font-size:13px;margin-top:4px}
+td,th{padding:4px 14px 4px 0;text-align:left;font-weight:400}
+th{color:var(--dim)}
+.old{color:var(--dim);text-decoration:line-through}
+.new{color:var(--acc)}
+.end{margin-top:64px;border-top:1px dashed var(--panel);padding-top:28px}
+.cta{display:inline-block;margin-top:16px;font:500 15px Plex;background:var(--text);color:var(--bg);padding:13px 22px;text-decoration:none;border-radius:2px}
+.shot{margin-top:20px;max-width:100%}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--panel)}
+.shot figcaption{font-size:12px;color:var(--dim);margin-top:6px}
+.shot+dl{margin-top:22px}
+.dl{color:var(--acc);text-underline-offset:4px}
+.back{display:inline-block;margin-top:16px;margin-left:18px;font-size:14px;color:var(--acc);text-underline-offset:4px}
+@media (max-width:620px){header,main{padding-left:18px;padding-right:18px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}article{padding-left:14px}}
+</style>
+</head>
+<body>
+<header><a class="mark js-back" href="../">shawn</a><a class="hire" href="https://fastwork.co/user/shawn.natthaphong" target="_blank" rel="noopener">Hire me on Fastwork</a></header>
+<main style="max-width:860px">
+<p class="prompt">shawn:~$ <span>ls ~/projects</span></p>
+<h1>Excel and data projects.</h1>
+<p class="lead">Each project shows the problem, what I did and the result. Client names are hidden. The café dashboard is a sample file with synthetic data.</p>
+<p class="th">ตัวอย่างงาน Excel และข้อมูล: จัดระเบียบข้อมูล วิเคราะห์ และสรุปผลให้เข้าใจง่าย (ซ่อนชื่อลูกค้า)</p>
+
+<article>
+<h2>Team task sheet cleanup</h2>
+<p class="meta">Shared Google Sheet · 5 team tabs · English and Korean · November 2026</p>
+<dl>
+<dt>Problem</dt><dd>A team's daily task tracker had dates typed as text, extra spaces and no overview of who had done what.</dd>
+<dt>What I did</dt><dd><ul><li>Worked on a copy, so the original stayed untouched</li><li>Turned text dates into real dates on 3 tabs and removed a duplicate entry</li><li>Removed extra spaces and blank lines, fixed a header typo</li><li>Added a Summary tab with <b>live formulas</b>: tasks, completed, pending review and in progress for each person</li><li>Listed unclear rows for the owner to decide, instead of deleting them</li></ul></dd>
+</dl>
+<p class="th">จัดระเบียบ Google Sheet ของทีม: แก้วันที่ผิด ลบช่องว่าง เพิ่มหน้าสรุปที่อัปเดตอัตโนมัติ ไม่ลบข้อมูลที่ไม่แน่ใจ</p>
+<div class="chart"><table><tr><th>Before</th><th>After</th></tr><tr><td class="old">11/132026</td><td class="new">2026-11-13</td></tr><tr><td class="old">text with extra spaces</td><td class="new">clean text</td></tr><tr><td class="old">no summary</td><td class="new">totals per person, updated live</td></tr></table></div>
+</article>
+
+<article>
+<h2>Café sales analysis</h2>
+<p class="meta">A café in Ubon Ratchathani · July 2026 · an 11-day snapshot</p>
+<dl>
+<dt>Problem</dt><dd>The café's sales app could export every order, but there was no summary of what sold and when.</dd>
+<dt>What I did</dt><dd>Cleaned the export and summarised sales by item, by hour, by payment method and by add-on. Checked the expense records too.</dd>
+<dt>What it showed</dt><dd><ul><li><b>15 of 37 menu items sold 2 or fewer</b> in 11 days</li><li>Most of the money came in between <b>11:00 and 15:00</b></li><li>The expense records had no fixed costs (like rent), so real profit could not be measured yet</li></ul></dd>
+<dt>What I recommend</dt><dd><ul><li>Review the 15 slow items: drop them or promote them</li><li>Plan staff and prep around 11:00–15:00</li><li>Start recording fixed costs, then track a few more weeks of sales before big menu changes</li></ul></dd>
+</dl>
+<p class="th">วิเคราะห์ยอดขายร้านกาแฟ 11 วัน: เมนูขายไม่ออก 15 รายการ ช่วงขายดี 11:00–15:00 พร้อมข้อแนะนำ</p>
+<div class="chart"><svg viewBox="0 0 420 48" role="img"><text x="0" y="13" fill="#D5D5D5" font-size="12" font-family="Plex">Sold 3 or more</text><rect x="120" y="2" width="210" height="14" fill="#6CB2FF"/><text x="336" y="13" fill="#D5D5D5" font-size="12" font-family="Plex">22 items</text><text x="0" y="37" fill="#D5D5D5" font-size="12" font-family="Plex">Sold 0 to 2</text><rect x="120" y="26" width="143" height="14" fill="#6CB2FF"/><text x="269" y="37" fill="#D5D5D5" font-size="12" font-family="Plex">15 items</text></svg><p>Menu items by units sold in 11 days.</p></div>
+</article>
+
+<article>
+<h2>Café sales dashboard (sample)</h2>
+<p class="meta">Sample Excel file · synthetic data, not a real business · 3,809 orders, Jan–Jun 2026</p>
+<dl>
+<dt>Typical problem</dt><dd>Sales come from the counter and from delivery apps. The app fees (GP plus VAT) and food costs are taken out later, so it is hard to see the real profit.</dd>
+<dt>What I built</dt><dd><ul><li>One table of orders from walk-in, Grab, LINE MAN and ShopeeFood</li><li>Gross sales, <b>net after app fees</b>, profit after food cost, margin, average bill</li><li>A <b>month picker</b>: the totals, tables and product and channel charts update</li><li>A food cost % alert that turns red above your limit</li><li>Products ranked A/B/C, with slow sellers and low-margin items flagged</li><li>A <b>busy-times heat map</b> by weekday and hour, and a 2-month trend line</li><li>An Assumptions tab that defines every number, and locked formula cells</li></ul></dd>
+</dl>
+<figure class="shot"><video src="cafe-dashboard-walkthrough.mp4" poster="walkthrough-poster.jpg" controls preload="none" playsinline width="1920" height="1080" style="display:block;width:100%;height:auto"></video><figcaption>74-second walkthrough of the sample file, with English and Thai captions.</figcaption></figure>
+<figure class="shot"><img src="dash-overview.jpg" alt="Dashboard tab: summary numbers, tables by month, channel and product, and the busy-times heat map" width="1400" height="971" loading="lazy"><figcaption>The Dashboard tab of the sample file.</figcaption></figure>
+<figure class="shot"><img src="dash-charts.jpg" alt="Dashboard charts: monthly gross, net and profit; sales by channel; sales by product" width="1400" height="720" loading="lazy"><figcaption>The charts below it.</figcaption></figure>
+<dl>
+<dt>What the sample shows</dt><dd><ul><li>Delivery apps bring <b>40% of sales</b>, but their fees take about 31% of that: ฿49,582 in six months</li><li>Brownie is only 1.1% of sales (a slow seller). Cheesecake has the lowest margin, 43%</li><li>11:00–15:00 brings about half of all sales. Saturday 12:00 is the busiest hour, and weekends bring about 27% more per day</li><li>Food cost is 34.7% of sales after app fees, just under the 35% limit</li></ul></dd>
+<dt>Definitions</dt><dd>"Profit" here means sales minus app fees and ingredients. It is before rent, wages and other costs, so it is not net profit. The trend line is a rough guide only.</dd>
+<dt>You get</dt><dd>An Excel or Google Sheets file with working formulas. Change a price, a cost or an app fee in one place and everything recalculates.</dd>
+<dt>Try it</dt><dd><a class="dl" href="cafe-sales-dashboard-sample.xlsx" download>Download the sample file (.xlsx)</a></dd>
+</dl>
+<p class="th">ตัวอย่าง Dashboard ร้านกาแฟ: ยอดขาย ยอดสุทธิหลังหักค่า GP กำไร ต้นทุนวัตถุดิบ แยกตามเดือน ช่องทาง สินค้า และช่วงเวลาขายดี เลือกเดือนแล้วตัวเลขอัปเดตเอง</p>
+</article>
+
+<article id="research" style="--acc:#5D5D5D">
+<h2>Large-dataset research</h2>
+<p class="meta">For tech and crypto teams · public reports on GitHub</p>
+<dl>
+<dt><a href="https://github.com/viter999/quant-market-research/tree/main/serial-liquidators" target="_blank" rel="noopener">Serial Liquidators</a></dt><dd>All liquidations on Hyperliquid perps over 6 months (Dec 2025 – May 2026): <b>177,432 wallets</b> on 596,257 wallet-days. The top 1% of wallets accounted for 75.6% of all liquidated position size.</dd>
+<dt><a href="https://github.com/viter999/quant-market-research/tree/main/uniswap-liquidity-pilot" target="_blank" rel="noopener">Uniswap liquidity</a></dt><dd>How fast liquidity comes back after big ETH price moves. <b>Rebuilt liquidity on 6 pools minute by minute</b> from raw on-chain data, across 48 price shocks. The test plan was published before the real data was tested.</dd>
+<dt>Trade records</dt><dd>My own exchange account: rebuilt 7,009 raw fills into 437 complete positions, then tested which kinds of trades gain or lose, with confidence ranges.</dd>
+</dl>
+</article>
+
+<div class="end">
+<p>Have a file that needs cleaning or a question your data should answer?</p>
+<a class="cta" href="https://fastwork.co/user/shawn.natthaphong" target="_blank" rel="noopener">Request data work on Fastwork</a><a class="back js-back" href="../">Back to portfolio</a>
+</div>
+</main>
+<script>
+if(new URLSearchParams(location.search).get('from')==='fastwork'){document.querySelectorAll('.js-back').forEach(a=>a.href='../fastwork/')}
+</script>
+</body>
+</html>

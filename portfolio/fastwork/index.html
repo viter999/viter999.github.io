@@ -142,6 +142,17 @@ footer{position:relative;z-index:2;padding:0 32px 70px;font-size:12px;color:var(
 .rev cite{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:8px}
 .score{font-size:13px;color:var(--dim);margin-top:22px}
 .score b{color:var(--white);font-weight:500}
+
+/* cafe lite */
+.shot{display:block;background:var(--panel);text-decoration:none;border-left:3px solid var(--acc)}
+.shot img{display:block;width:100%;height:auto}
+.shot span{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 16px 15px 13px}
+.shot strong{font-weight:500;color:var(--acc)}
+.shot em{font-style:normal;color:var(--text);font-size:13px}
+.shot small{grid-column:1/-1;color:#8f8f8f;font-size:13px;line-height:1.5}
+.shot .th{grid-column:1/-1;font-size:13px;color:#8f8f8f}
+.shot:hover,.shot:focus-visible{background:#222}
+.shot:hover em{color:var(--white)}
 </style>
 <script type="importmap">{"imports":{"three":"./../vendor/three.module.min.js"}}</script>
 </head>
@@ -248,10 +259,11 @@ footer{position:relative;z-index:2;padding:0 32px 70px;font-size:12px;color:var(
 
   <section id="tools" data-scene="4" style="--acc:#F5C451" aria-labelledby="tools-h">
     <p class="prompt">shawn:~$ <span>ls ~/tools</span></p>
-    <p class="label">Service 4 — Automation bots</p>
+    <p class="label">Service 4 — Automation bots and small tools</p>
     <h2 id="tools-h">Small bots that do repetitive work for you.</h2>
-    <p class="lead">For example: pulling data from websites, filling in daily reports, or sending a LINE or Telegram alert when something changes. Here are tools I built and run myself:</p>
+    <p class="lead">For example: pulling data from websites, filling in daily reports, or sending a LINE or Telegram alert when something changes. Here are tools I built:</p>
     <div class="tools">
+      <a class="shot" href="../cafe-lite/?from=fastwork"><img src="../cafe-lite/preview.jpg" width="1120" height="700" loading="lazy" alt="Cafe Lite home screen: today's sales, expenses and profit, an unpaid bill and a weekly profit chart, with sample data"><span><strong>Cafe Lite</strong><em>try the demo</em><small>A tablet app I built for a café in Ubon. Sales, unpaid bills, recipes, expenses and profit in one place, and it works offline.</small><small>Thai interface, CSV export. The demo runs in your browser with sample data.</small><span class="th" style="padding:0;display:block">แอปแท็บเล็ตสำหรับร้านกาแฟ: ยอดขาย บิลค้าง สูตร รายจ่าย และกำไร ใช้งานได้แม้ไม่มีเน็ต</span></span></a>
       <div class="tool"><strong>OI-VOL Terminal</strong><span class="go">in daily use</span><small>A live dashboard of crypto open interest and trading volume across 7 exchanges, with automated alerts. More than 2,000 automated tests.</small></div>
       <div class="tool"><strong>Alert scoreboard</strong><span class="go">private</span><small>Automatically evaluates each alert against market prices one and four hours later.</small></div>
       <div class="tool"><strong>Job watcher</strong><span class="go">private</span><small>Checks about 150 Fastwork listings from the last 48 hours, every 30 minutes, and highlights the ones that fit. Upwork picks are added by hand on the same page.</small></div>
